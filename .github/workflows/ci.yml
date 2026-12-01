@@ -19,5 +19,5 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npm run check
       - run: node --test tests/*.test.mjs
-      - run: npx eslint src/lib/pagination.js src/lib/server/exercise9.js src/lib/Pagination.svelte src/routes/jobs/+page.svelte src/routes/companies/+page.svelte
+      - run: npx eslint src/lib/pagination.js src/lib/server/exercise9.js src/lib/Pagination.svelte src/routes/jobs/+page.svelte src/routes/companies/+page.svelte src/lib/JobChat.svelte src/routes/api/chat/+server.js
       - run: npm run build
