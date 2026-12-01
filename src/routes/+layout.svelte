@@ -1,5 +1,6 @@
 <script lang="ts">
 	import favicon from '#lib/assets/favicon.svg';
+	import JobChat from '#lib/JobChat.svelte';
 	import type { LayoutProps } from './$types';
 	import './styles.css';
 	import { resolve } from '$app/paths';
@@ -27,3 +28,6 @@
 	{/if}
 </nav>
 <div class="content">{@render children()}</div>
+{#if data.isAuthenticated}
+	{#key data.user?.sub}<JobChat />{/key}
+{/if}
