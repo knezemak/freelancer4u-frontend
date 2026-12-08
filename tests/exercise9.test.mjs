@@ -11,8 +11,8 @@ const source = (await readFile(new URL('../src/lib/server/exercise9.js', import.
 		"const API_BASE_URL = 'http://localhost:8080';"
 	)
 	.replace(
-		"import { error, fail } from '@sveltejs/kit';",
-		`function error(status,message){throw Object.assign(new Error(message),{status,body:{message}})} function fail(status,data){return {status,data}}`
+		"import { error, fail, isHttpError } from '@sveltejs/kit';",
+		`function error(status,message){throw Object.assign(new Error(message),{status,body:{message}})} function fail(status,data){return {status,data}} function isHttpError(err){return err instanceof Error && Number.isInteger(err.status)}`
 	)
 	.replace(
 		"import { paging } from '../pagination.js';",
@@ -28,7 +28,7 @@ function event(url = '/jobs', fetch = async () => page(), admin = false) {
 		url: new URL(url, 'http://localhost:5173'),
 		locals: {
 			jwt_token: 'token',
-			user: { email: 'me@example.com', user_roles: admin ? ['admin'] : [] }
+			user: { email: 'me@example.com', user_roles: admin ? ['admin-freelancer'] : [] }
 		},
 		fetch
 	};

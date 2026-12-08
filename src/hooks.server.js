@@ -13,7 +13,7 @@ export async function handle({ event, resolve }) {
 	}
 	if (
 		/^\/companies(\/|$)/.test(event.url.pathname) &&
-		!session.user?.user_roles.includes('admin')
+		!session.user?.user_roles.includes('admin-freelancer')
 	) {
 		error(403, 'Admin role required');
 	}
