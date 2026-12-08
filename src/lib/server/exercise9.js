@@ -1,5 +1,5 @@
 import { API_BASE_URL } from '$app/env/private';
-import { error, fail } from '@sveltejs/kit';
+import { error, fail, isHttpError } from '@sveltejs/kit';
 import { paging } from '../pagination.js';
 
 /** @param {import('@sveltejs/kit').RequestEvent} event */
@@ -80,7 +80,7 @@ export async function loadJobs(event) {
 		...(type ? { type } : {})
 	};
 	const jobsPromise = api(event, '/api/job', query).then(page);
-	const admin = event.locals.user?.user_roles.includes('admin');
+	const admin = event.locals.user?.user_roles.includes('admin-freelancer');
 	const pickerPage = Number(event.url.searchParams.get('companyPageNumber') || 1);
 	if (!Number.isSafeInteger(pickerPage) || pickerPage < 1) error(400, 'Ungültige Company-Seite.');
 	const companiesPromise = admin
@@ -104,7 +104,7 @@ export async function loadJobs(event) {
 /** @param {import('@sveltejs/kit').RequestEvent} event */
 export async function loadCompanies(event) {
 	token(event);
-	if (!event.locals.user?.user_roles.includes('admin')) error(403, 'Admin role required');
+	if (!event.locals.user?.user_roles.includes('admin-freelancer')) error(403, 'Admin role required');
 	const { pageNumber, pageSize } = pagination(event);
 	const companies = page(
 		await api(event, '/api/company', { pageNumber: String(pageNumber), pageSize: String(pageSize) })
@@ -151,7 +151,7 @@ function actionFailure(err) {
 /** @param {import('@sveltejs/kit').RequestEvent} event */
 async function createJob(event) {
 	token(event);
-	if (!event.locals.user?.user_roles.includes('admin'))
+	if (!event.locals.user?.user_roles.includes('admin-freelancer'))
 		return fail(403, { message: 'Admin role required' });
 	const form = await event.request.formData();
 	const title = field(form, 'title'),
@@ -181,17 +181,27 @@ async function createJob(event) {
 /** @param {import('@sveltejs/kit').RequestEvent} event */
 async function createCompany(event) {
 	token(event);
-	if (!event.locals.user?.user_roles.includes('admin'))
+	if (!event.locals.user?.user_roles.includes('admin-freelancer'))
 		return fail(403, { message: 'Admin role required' });
 	const form = await event.request.formData();
-	const name = field(form, 'name'),
-		email = field(form, 'email');
+	const company = {
+		name: field(form, 'name'),
+		email: String(form.get('email') ?? '').trim()
+	};
+	const { name, email } = company;
 	if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
 		return fail(400, { message: 'Name und gültige E-Mail erforderlich.' });
 	try {
 		await api(event, '/api/company', {}, 'POST', { name, email });
 	} catch (err) {
-		return actionFailure(err);
+		const status = isHttpError(err) ? err.status : undefined;
+		if (status === 400) {
+			return fail(400, { message: 'Bitte eine gültige Company-E-Mail-Adresse verwenden, die keine Wegwerfadresse ist.' });
+		}
+		if (status === 503) {
+			return fail(503, { message: 'Die E-Mail-Prüfung ist momentan nicht verfügbar. Bitte später erneut versuchen.' });
+		}
+		return fail(502, { message: 'Company konnte nicht erstellt werden.' });
 	}
 	return { message: 'Company wurde erstellt.' };
 }

@@ -5,7 +5,7 @@
 	import { jobAction, pageHref } from '#lib/pagination.js';
 	import type { PageProps } from './$types';
 	let { data, form }: PageProps = $props();
-	let isAdmin = $derived(data.user?.user_roles.includes('admin') ?? false);
+	let isAdmin = $derived(data.user?.user_roles.includes('admin-freelancer') ?? false);
 	let filters = $derived({ min: data.min, type: data.type });
 </script>
 

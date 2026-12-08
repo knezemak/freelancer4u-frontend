@@ -11,7 +11,7 @@
 <nav aria-label="Main navigation">
 	<a class="brand" href={resolve('/')}>Freelancer4U</a>
 	{#if data.isAuthenticated}
-		{#if data.user?.user_roles.includes('admin')}
+		{#if data.user?.user_roles.includes('admin-freelancer')}
 			<a href={resolve('/companies')}>Companies</a>
 		{/if}
 		<a href={resolve('/jobs')}>Jobs</a>
